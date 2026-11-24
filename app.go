@@ -63,10 +63,16 @@ func (a *App) handleIndex(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	tmpl.ExecuteTemplate(w, "index.html", map[string]interface{}{
-		"BasePath": a.BasePath,
-		"DocsHTML": RenderDocsHTML(NewsAPIDoc),
+	tmpl.ExecuteTemplate(w, "index.html", indexPage{
+		BasePath: a.BasePath,
+		DocsHTML: RenderDocsHTML(NewsAPIDoc),
 	})
+}
+
+// indexPage is index.html's data.
+type indexPage struct {
+	BasePath string
+	DocsHTML template.HTML
 }
 
 func (a *App) RegisterRoutes(mux *http.ServeMux) {
