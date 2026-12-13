@@ -10,6 +10,8 @@ var cronSpec = client.CronSpec{
 	Jobs: []client.CronJob{
 		{
 			ID:          "cron:news:feed-sync",
+			Name:        "sync-feeds",
+			Tags:        []string{"sync"},
 			Path:        "/api/feeds/sync",
 			Method:      "POST",
 			Schedule:    "0 * * * *",
