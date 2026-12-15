@@ -2,14 +2,13 @@ package news
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
 
 	_ "github.com/localitas/localitas-go"
+	"github.com/oklog/ulid/v2"
 )
 
 const DatabaseName = "news"
@@ -498,9 +497,5 @@ func nullable(s string) any {
 }
 
 func newID() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		return fmt.Sprintf("%d", time.Now().UTC().UnixNano())
-	}
-	return hex.EncodeToString(b[:])
+	return ulid.Make().String()
 }

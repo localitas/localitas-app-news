@@ -237,7 +237,7 @@ func TestTags_BelongToTheirUser(t *testing.T) {
 // starred article, and tag.
 func openLegacyDB(t *testing.T) (*sql.DB, string) {
 	t.Helper()
-	db, err := sql.Open("sqlite3", filepath.Join(t.TempDir(), "news.sqlitedb")+"?_synchronous=OFF&_journal_mode=MEMORY")
+	db, err := sql.Open(coreSQLite, filepath.Join(t.TempDir(), "news.sqlitedb")+"?_synchronous=OFF&_journal_mode=MEMORY")
 	if err != nil {
 		t.Fatal(err)
 	}
