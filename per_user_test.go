@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -232,9 +231,8 @@ func TestTags_BelongToTheirUser(t *testing.T) {
 	}
 }
 
-// openLegacyDB is a news database from before per-user ownership: every
-// migration but the ownership one, holding a household's feed, read and
-// starred article, and tag.
+// openLegacyDB is a news database that held a household's feed, read and
+// starred article, and tag before per-user ownership, migrated since.
 func openLegacyDB(t *testing.T) (*sql.DB, string) {
 	t.Helper()
 	db, err := sql.Open(coreSQLite, filepath.Join(t.TempDir(), "news.sqlitedb")+"?_synchronous=OFF&_journal_mode=MEMORY")
@@ -242,13 +240,7 @@ func openLegacyDB(t *testing.T) (*sql.DB, string) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
-	files, _ := filepath.Glob("_migrations/*.sql")
-	for _, f := range files {
-		if filepath.Base(f) == ownershipMigration {
-			continue
-		}
-		applyMigration(t, db, f)
-	}
+	migrateBetween(t, db, "", ownershipMigration)
 	now := time.Now().UTC().Unix()
 	for _, stmt := range []string{
 		fmt.Sprintf(`INSERT INTO feeds (id, url, title, created_at, updated_at) VALUES ('legacy-feed', 'http://legacy.test/rss', 'Legacy', %d, %d)`, now, now),
@@ -260,19 +252,8 @@ func openLegacyDB(t *testing.T) (*sql.DB, string) {
 			t.Fatalf("%s: %v", stmt, err)
 		}
 	}
-	applyMigration(t, db, filepath.Join("_migrations", ownershipMigration))
+	migrateBetween(t, db, ownershipMigration, "")
 	return db, "legacy-feed"
-}
-
-func applyMigration(t *testing.T, db *sql.DB, path string) {
-	t.Helper()
-	sqlText, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.Exec(string(sqlText)); err != nil {
-		t.Fatalf("%s: %v", path, err)
-	}
 }
 
 func appOn(db *sql.DB) *http.ServeMux {
